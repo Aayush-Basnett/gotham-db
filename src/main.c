@@ -1,6 +1,5 @@
-#include <stdio.h>
-int main() {
-   // printf() displays the string inside quotation
-   printf("Hello, World!");
+#include <repl.h>
+int main(void) {
+   repl();
    return 0;
 }
