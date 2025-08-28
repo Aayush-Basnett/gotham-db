@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <string.h>  
+
 void write_to_file(const char *filename, const char *text){
     FILE *f =fopen(filename, "a");
     if (f==NULL){
