@@ -6,14 +6,6 @@
 #include <assert.h>
 #include "fileio.h"
 
-/*
-typedef struct{
-    char* buffer; //heap pointer holding typed line
-    size_t buffer_length; //allocated size, data type size_t is simply unsigned int with greater capacity
-    ssize_t input_length; //actual length used, data type is a normal int(signed and unsigned -1 for error) with greater capacity
-} InputBuffer;
-
-*/
 
 InputBuffer* new_input_buffer(void){
     /*
@@ -154,7 +146,7 @@ static void run_tests(void){
 void repl(void){
 
     run_tests();
-    printf("Testing Done lil bro \n");
+    printf("Testing Done bro \n");
 
 
 
