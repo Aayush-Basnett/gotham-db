@@ -4,26 +4,76 @@
 #include "table.h"
 #include "statement.h"
 #include "rows.h"
+#include <string.h>
+
+void trim_newline(char* str){
+    /*
+    Utility function to trim newline character from the end of a string, if present.
+    */
+    size_t len = strlen(str);
+    if (len > 0 && str[len - 1] == '\n'){
+        str[len - 1] = '\0';
+    }
+}
+int is_all_digits(const char* str){
+    /*
+    Utility function to check if a string contains only digits
+    */
+    if (*str == '-') str++;        // skip optional leading minus
+    if (*str == '\0') return 0;    // just "-" is invalid
+    for (int i = 0; str[i] != '\0'; i++){
+        if (str[i] < '0' || str[i] > '9'){
+            return 0; //false
+        }
+    }
+    return 1; //true
+}
 
 PrepareResult prepare_statement(InputBuffer *input_buffer, Statement *statement){
     /*
     The SQL compiler
     */
    if(strncasecmp(input_buffer->buffer, "insert", 6) == 0 ){
-        statement->type = STATEMENT_INSERT;
-        int args_parsed = sscanf(input_buffer->buffer, "%*s %d %s %s", &(statement->row_to_insert.id), statement->row_to_insert.username, statement->row_to_insert.email);
-        if (args_parsed < 3){
-               return PREPARE_UNRECOGNIZED_STATEMENT;
+          statement->type = STATEMENT_INSERT;
+          trim_newline(input_buffer->buffer); //remove newline if present
+          //tokenize the input to extract id, username, email
+          char *keyword = strtok(input_buffer->buffer, " "); //first token is the keyword
+          char *id_string = strtok(NULL, " "); //second token is the id
+          char *username = strtok(NULL, " "); //third token is the username
+          char *email = strtok(NULL, " "); //fourth token is the email
+          //strtok keeps an internal static pointer to track the current position in the string being tokenized
+          //so we can keep calling strtok with NULL to get the next token
+          if (id_string == NULL || username == NULL || email == NULL){
+               return PREPARE_UNRECOGNIZED_STATEMENT; //not enough arguments
           }
+          if(!is_all_digits(id_string)){
+               return PREPARE_UNRECOGNIZED_STATEMENT; //id is not a number
+          }
+          int id = atoi(id_string); //convert id string to integer, eg "123" to 123
+          if(id < 0){
+               return PREPARE_NEGATIVE_ID; //id must be positive
+          }
+               
 
-        return PREPARE_SUCCESS;
-   }
-   if(strncasecmp(input_buffer->buffer, "select", 6) == 0 ){
-        statement->type = STATEMENT_SELECT;
-        return PREPARE_SUCCESS;
-   }
-   return PREPARE_UNRECOGNIZED_STATEMENT;
+          if(strlen(username) > COLUMN_USERNAME_SIZE){
+               return PREPARE_STRING_TOO_LONG;
+          }
+          if(strlen(email) > COLUMN_EMAIL_SIZE){
+               return PREPARE_STRING_TOO_LONG;
+          }
+          statement->row_to_insert.id = id;
+          strcpy(statement->row_to_insert.username, username);
+          strcpy(statement->row_to_insert.email, email);
+          return PREPARE_SUCCESS;
+     }
+
+     if(strncasecmp(input_buffer->buffer, "select", 6) == 0 ){
+          statement->type = STATEMENT_SELECT;
+          return PREPARE_SUCCESS;
+     }
+     return PREPARE_UNRECOGNIZED_STATEMENT;
 }
+
 
 ExecuteResult execute_insert(Statement *statement, Table *table){
      /*

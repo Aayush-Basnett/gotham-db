@@ -1,0 +1,6 @@
+#Testing a normal input
+insert 1 bob bob@example.com
+select
+.exit
+
+

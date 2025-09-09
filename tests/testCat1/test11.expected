@@ -1,0 +1,5 @@
+Input received: insert 1 bob bob@example.com
+Inserted.
+Input received: select
+(1, bob, bob@example.com)
+Input received: .exit

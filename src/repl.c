@@ -5,6 +5,7 @@
 #include "repl.h"
 #include <assert.h>
 #include "fileio.h"
+#include <stdbool.h>
 
 
 InputBuffer* new_input_buffer(void){
@@ -20,11 +21,13 @@ InputBuffer* new_input_buffer(void){
     return ib;
 }
 
-void print_prompt(){
+void print_prompt(void){
     /*
     prints a prompt to the user. We do this before reading each line of input.
     */
+    
     printf("GothamDb > ");
+   
 }
 
 void read_input(InputBuffer* input_buffer, FILE *stream){

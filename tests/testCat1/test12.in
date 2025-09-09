@@ -1,0 +1,8 @@
+#testing multiple normal inputs
+insert 1 bob bob@example.com
+insert 2 the the@example.com
+insert 3 builder builder@example.com
+insert 4 is is@example.com
+insert 5 rich rich@example.com
+.help
+.exit

@@ -1,0 +1,8 @@
+#Checking invalid inputs
+insert messi is the goat
+insert -10 messi goat@messi.com
+inasst 10 messi goat@messi.com
+salut
+.eximiss
+insert 1 bob
+.exit
