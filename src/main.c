@@ -4,11 +4,19 @@
 #include "table.h"
 #include "statement.h"
 #include <stdbool.h>
+#include <unistd.h> 
+#include <stdlib.h>
 
+int main(int argc, char* argv[]){ 
+   if(argc < 2){
+      printf("Must supply a database filename.\n");
+      exit(EXIT_FAILURE);
+   }
+   char* filename = argv[1];
+   Table* table = db_open(filename); //new table
 
-int main(void) {
    InputBuffer *input_buffer =  new_input_buffer();
-   Table *table = new_table();
+
    bool interactive = isatty(fileno(stdin));  // true if running in a tty (user in keyboard), false if piping a file through files
 
    if(interactive) print_prompt();
@@ -25,7 +33,7 @@ int main(void) {
       else{
          printf("Input received: %s\n", input_buffer->buffer);
          if(input_buffer->buffer[0] == '.'){
-            bool isvalid = (do_meta_command(input_buffer)==META_COMMAND_SUCCESS);
+            bool isvalid = (do_meta_command(input_buffer, table)==META_COMMAND_SUCCESS);
             if(interactive) print_prompt();
             if(!isvalid) printf("Unrecognized command '%s'\n", input_buffer->buffer);
          continue;

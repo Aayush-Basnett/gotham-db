@@ -12,7 +12,7 @@ Input received: insert 7 testuser256mail_chars baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 String is too long in 'insert'.
 Input received: insert 2147483647 test_should_pass as@within.intLimit
 Inserted.
-Input received: insert 2147483648 test_should_fail as@exceeds.intLimit.overflowToNegative
+Input received: insert 2147483648 test_should_fail as@exceeds.intLimit
 ID must be a positive integer in 'insert'.
 Input received: select
 (1, "", "")

@@ -96,3 +96,26 @@ bob
 bob@example.com
 
 ```
+### file discriptor in C???
+    File descriptor = an integer ID the OS gives you when you open() a file.
+    Pager stores it in pager->file_descriptor.
+    Every time you read(), write(), or lseek(), you pass this number → OS knows which file to act on.
+    So the Pager can fetch pages from disk and flush them back using that fd.
+    It’s literally just a “ticket number” for your .db file so the OS knows which file you mean.
+### lseek()
+```C
+lseek(fd, offset, from_where)
+    fd= which file
+    offset= how far to move in bytes
+    from_where = SEEK_SET is start of file
+                SEEK_CUR is from current position
+                SEEK_END is from end of the file
+    
+#After that read or write will happen from that position
+
+```
+    It returns how many bytes the cursor moved. so if
+```C
+lseek(fd, 0, SEEK_END)
+```
+    THis means how many bytes the cursor moved from the start of the file till the end, which in simple words is just the file size. A trick to ask file size for fd. Data-type is off_t which is signed int type. but its value is much larger than standard int to be able to store very large filesize.

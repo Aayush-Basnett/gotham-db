@@ -7,13 +7,22 @@
 #define TABLE_MAX_ROWS (ROWS_PER_PAGE * TABLE_MAX_PAGES)
 
 typedef struct {
-    uint32_t num_rows;
+    int file_descriptor;
+    uint32_t file_length;
     void* pages[TABLE_MAX_PAGES];
-} Table;
-Table* new_table(void);
-void free_table(Table* table);
-void* row_slot(Table* table, uint32_t row_num);
+} Pager;
 
+typedef struct {
+    Pager* pager;
+    uint32_t num_rows;
+} Table;
+
+Pager*  pager_open(const char* filename);
+void*   get_page(Pager*, uint32_t);
+void    pager_flush(Pager*, uint32_t, uint32_t);
+Table*  db_open(const char* filename);
+void    db_close(Table* table);
+void*   row_slot(Table*, uint32_t);
 
 
 #endif

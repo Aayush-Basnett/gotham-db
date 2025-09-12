@@ -31,6 +31,19 @@ Simple database system built in C for portfolio and practice, inspired by **Buil
     * Insert: take user input, parse it into a row, serialize it into memory pages.
     * Select: iterate over rows, deserialize, print them back
     A table will be a new struct introduced that stores rows in pages to simulate how real DB map memory/disk.
+    This is the structure:
+        TABLE
+        |---PAGE 0
+            |---row 0
+            |---row 1
+            |---row...
+        |---Page 1
+            |---row 0
+            |---row 1
+            |---row...
+        |---Page ...
+            |...
+
 
     Following is my program expectation
         ```bash
@@ -49,7 +62,7 @@ Simple database system built in C for portfolio and practice, inspired by **Buil
         ~
         ```
 
-    SQL stores B-tree for fast lookups but for now that's too complicated so we will stick to something simpler and maybe integrate that functionality later on. for this part we'll use an Array of Arrays. We'll refer the outer array as a "page" where multiple rows are stored. The page grows as the number of data does to preserve memory. Again, this will only be a temporary measure as sticking to this structure will result in much slower lookup O(n) time complexity.
+    SQL stores B-tree for fast lookups but for now that's too complicated so we will stick to something simpler and maybe integrate that functionality later on. for this part we'll use an Array of Arrays. We'll refer the outer array as a "page" where multiple rows are stored. The page grows as the number of data does to preserve memory. Again, this will only be a temporary measure as sticking to this structure will result in much slower lookup O(n) time complexity. However, we have set an arbitrary limit on the number of pages as we can store but later on, we will remove the cap.
 
     Each row is serialized(turning a struct into flat sequence of bytes in memory) so it can be stored and transmitted. easily.
 
@@ -82,7 +95,7 @@ Simple database system built in C for portfolio and practice, inspired by **Buil
     So overall:
 
     What we did?
-        * Created a proper heirchacial system for categorizing and handling inputs.
+        * Created a proper hierarchical system for categorizing and handling inputs.
         * Written a automated bash script that runs all the test as per what tester wishes to test.
         * Tested the basic single expected input
         * Tested multiple expected inputs
@@ -90,7 +103,33 @@ Simple database system built in C for portfolio and practice, inspired by **Buil
         * Tested edge/boundary inputs(cases where input limit is exactly and exceeds allocated limit).
 
 # Part 5: Persisting the records by saving them into the file
-    So far, the input inserted into the program is not saved into any file so as soon as program is terminated, all the data is lost which makes our program unusable practically so we ought 
+    So far, the input inserted into the program is not saved into any file so as soon as program is terminated, all the data is lost which makes our program unusable practically so we ought to do this as currently the program is only a over-engineered data parser.
+    We have serialized rows into page-sized memory blocks. So, the goal is to write those blocks of memory to a single file then read that file next time the program is used.
+    For this we'll set up a "pager". Pager will manage the pages as it'll know about both file on disk and page cache.
+
+    Firstly, when we start the DB we want it to take a ".db" file and check whether it exists or no.
+    Say we pass ./gothamdb mydb.db
+        if it doesn't already exist=> create one
+        if it does exist=> Pager notes how big it is, (so that it knows how many rows are already stored).
+        Now for abstraction process, pager stores the pages, and each page is initialized to NULL so that they can be allocated on demand.
+    Secondly, getting a page:
+    when we wish to insert or read a row it needs a page. If a certain page number is already in memory then we simply return it, if not then we allocate some memory for the page and and keep it blank.
+    Then, we store all of the user inputs into a "cache" exactly same way we have been doing so far. But after the user  decides to terminate the program through .exit we loop through all non-NULL pages and write the  4kb pages into the ".db file" to store the data permanently. Then all the occupied cache storage is also cleared. 
+    So, even post termination
+    We could've easily simulated everything by directly storing the rows onto the '.db file' in fact it would probably have been a better approach but doing so it would not be practical to implement B-trees thus the program wouldn't be 
+    efficient and scalable. 
+
+    What we did?
+
+    * Implemented a Pager abstraction that manages both the .db file on disk and in-memory cache of pages.
+    * implemented a functionality such that if requested page exists then return it and if not then allocate storage for it.
+    * Modified insertion and selection such that the rows live inside Pager managed pages instead of of Table directly
+    * Implemented termination strategy such that during termination all the data from cache is saved to the .db file and freed out the memory. 
+    * Implemented minor test cases to verify whether data is stored during post termination or not.
+    * Modified existing automated bash scripts such that it handles permanent memory storage.
+    
+    
+
 ## Test Categories
     * Code 1: test "insert" and "select"
     

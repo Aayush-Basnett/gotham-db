@@ -53,8 +53,6 @@ PrepareResult prepare_statement(InputBuffer *input_buffer, Statement *statement)
           if(id < 0){
                return PREPARE_NEGATIVE_ID; //id must be positive
           }
-               
-
           if(strlen(username) > COLUMN_USERNAME_SIZE){
                return PREPARE_STRING_TOO_LONG;
           }
